@@ -1,43 +1,105 @@
- {
-   //binning
-   std::vector<double> puBins = {0,5,10,15,20,25,30,35,40,45,50,55,60,65,70};
-   std::vector<double> resBins = {0.005, 0.0075, 0.01, 0.0125, 0.015, 0.0175, 0.02, 0.0225, 0.025, 0.0275, 0.03, 0.0325, 0.035, 0.0375, 0.04, 0.0425, 0.045, 0.0475, 0.05, 0.055, 0.06, 0.065, 0.07, 0.075, 0.08, 0.09, 0.1,0.12,0.2,0.4,0.5};
-   std::vector<double> etaBins = {0.,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.4442,1.566,1.7,1.8,1.9,2.,2.25,2.5};//,2.75,3.0}
-   std::vector<double> etaBinsPho = {0.,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.4442,1.566,1.7,1.8,1.9,2.,2.25,2.5,2.75,3.0};
-   std::vector<double> etBins = {5,15,30,50,100,150,300};
-   std::vector<double> etBinsPho = {10,20,30,50,100,150,300};
-   std::vector<double> etBinsSC = {25,40,50,60};
-   
-   //std::vector<double> etBins = {10,20,30,50,75,100,125,150,200,250,300};
-   std::vector<double> etBinsVs = {5,10,15,20,25,30,35,40,45,50,60,65,70,75,80,85,90,95,100,120,140,160,180,200,220,240,260,280,300};
-   std::vector<double> etBinsVsPho = {20,25,30,35,40,45,50,60,65,70,75,80,85,90,95,100,120,140,160,180,200,220,240,260,280,300};
-   
-   std::vector<double> etBinsMedium = {300,400,500,600,700,800,900,1000};
-   std::vector<double> etBinsEleHigh = {1000,1100,1200,1300,1400,1500};
-   std::vector<double> etBinsPhoHigh = {1500,1600,1700,1800,1900,2000,2100,2200,2300,2400,2500,2600,2700,2800,2900,3000};
-   std::vector<double> etaBinsSimple = {0.,0.7,1.1,1.4442,1.566,2.,2.25,2.5};
-   
-   //suppressing noisy fits
-   RooMsgService::instance().setGlobalKillBelow(RooFit::FATAL); 
-   RooMsgService::instance().setSilentMode(true);
-   gErrorIgnoreLevel = kError;
+{
+  //binning
+  const std::vector<double> centBins = {0,10,20,30,40,50,60,70,80,100};
+  const std::vector<double> etaBinsUPC = {0,0.5,1.0,1.4442,1.566,2.0,2.5,3.0};
+  const std::vector<double> etaBinsPbPb = {0,1.4442,1.566,2.5};
+  const std::vector<double> etOneBinPbPb = {0,500};
+  const std::vector<double> etOneLowBinPbPb = {10,30};
+  const std::vector<double> etBinsUPC = {0.5,2,4,6,8,50};
+  const std::vector<double> etBinsEle = {1,5,10,20,40,80,120,160,200,250,300,350,400,450,500};
+  const std::vector<double> etBinsPho = {5,10,20,40,80,120,160,200,250,300,350,400,450,500};
+  const std::vector<double> etBinsPbPb = {10,20,40,80,120,160,200,250,300,350,400,450,500};
+
+  // official binning
+  const std::vector<double> centBinsOFF = {0,5,10,15,20,25,30,35,40,45,50,60,70,80,100};
+  const std::vector<double> etaBinsOFF = {0,0.5,1.0,1.4442,1.566,2.0,2.5,3.0};
+  const std::vector<double> etBinsOFF = {0,50,200,500};
   
-   //trees
-   //with 102X regression applied by default
-   TTree* regTreeEleReal2018V52018Reg = HistFuncs::makeChain("egRegTree","/eos/cms/store/group/phys_egamma/ReleaseInputsArchive/2018UL_ElePhoReg/input_trees_with_regapplied/DoubleElectron_FlatPt-1To300_2018ConditionsFlatPU0to70RAW_105X_upgrade2018_realistic_v4-v1_AODSIM_EgRegTreeV5Refined2018Reg.root",1,1,1);
-   
-
-   /*************************************
-   #now as an example do the following, 
-   #note the second tree argument is for when I was comparing to a different sample, 
-   #ie 102X 2018, now we just set it to null
-
-   ResPlotter resPlotter
-   resPlotter.makeHists({regTreeEleReal2018V52018Reg,nullptr},"Real IC, 1.566< |#eta|<2.5","mc.energy>0 && sc.rawEnergy>0 && ssFrac.sigmaIEtaIEta>0 && mc.dR<0.1 && ele.et>0 && eventnr%5>=3","mc.pt","sc.seedEta",etBins,etaBins)
-   resPlotter.printFits({3,5,6},"plots/regresFitsThreeComp")
-
-   #or compare two variables 
-   resPlotter.printFits({3,6},"plots/regresFitsTwoComp")
+  //suppressing noisy fits
+  RooMsgService::instance().setGlobalKillBelow(RooFit::FATAL); 
+  RooMsgService::instance().setSilentMode(true);
+  gErrorIgnoreLevel = kError;
   
-   ************************************/
+  //Directories for making trees
+  const std::map<std::string, std::string> baseDirectory = {
+    { "Run3_2023_PbPb", "/eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2023" },
+    { "Run3_2024_PbPb", "/eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2024" },
+    { "Run3_2025_PbPb", "/eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2025" },
+    { "Run3_2023_UPC", "/eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2023" },
+    { "Run3_2024_UPC", "/eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2024" },
+    { "Run3_2025_UPC", "/eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2025" },
+    { "Run3_2023_UPC_LowPtGsdEle", "/eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2023" },
+    { "Run3_2024_UPC_LowPtGsdEle", "/eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2024" },
+    { "Run3_2025_UPC_LowPtGsdEle", "/eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2025" },
+    { "Run3_2025_OO", "/eos/cms/store/group/phys_heavyions/anstahll/CERN/OO2025" },
+    { "Run3_2025_NeNe", "/eos/cms/store/group/phys_heavyions/anstahll/CERN/NeNe2025" }
+  };
+  auto ntupleDirectory = [&](const std::string& era) {
+    return baseDirectory.at(era)+"/NTUple/EGTree";
+  };
+  auto resultsDirectory = [&](const std::string& era, const std::string& obj="Pho", const std::string& v="V1", const bool isMiniAOD=false, const std::string& sdir=".") {
+    return baseDirectory.at(era)+"/Regression/"+sdir+"/results"+obj+v+"_"+(isMiniAOD?"MAOD":"RECO")+"_"+era;
+  };
+
+  // Photons
+  const std::map<std::string, std::string> ntupleRealIC_RECO_Pho = {
+    { "Run3_2023_PbPb", "EGTree_DoublePhoton_FlatPt10To500_RealEcalIC_Hydjet_MC_HIRun2023_2026_06_11.root" },
+    { "Run3_2024_PbPb", "EGTree_DoublePhoton_FlatPt10To500_RealEcalIC_Hydjet_MC_HIRun2024_2026_06_05.root" },
+    { "Run3_2025_PbPb", "EGTree_DoublePhoton_FlatPt10To500_RealEcalIC_Hydjet_MC_HIRun2025_2026_06_11.root" },
+    { "Run3_2024_UPC", "EGTree_DoublePhoton_FlatPt0p5To50_RealEcalIC_UPC_MC_HIRun2024_2026_06_11.root" },
+    { "Run3_2025_UPC", "EGTree_DoublePhoton_FlatPt0p5To50_RealEcalIC_UPC_MC_HIRun2025_2026_06_11.root" },
+    { "Run3_2025_OO", "EGTree_DoublePhoton_FlatPt10To500_RealEcalIC_Hijing_MC_OORun2025_2026_06_11.root" },
+    { "Run3_2025_NeNe", "EGTree_DoublePhoton_FlatPt10To500_RealEcalIC_Hijing_MC_NeNeRun2025_2026_06_11.root" },
+  };
+  const std::map<std::string, std::string> ntupleRealIC_MAOD_Pho = {
+    { "Run3_2023_PbPb", "EGTree_DoublePhoton_FlatPt10To500_RealEcalIC_Hydjet_MiniAOD_MC_HIRun2023_2026_06_11.root" },
+    { "Run3_2024_PbPb", "EGTree_DoublePhoton_FlatPt10To500_RealEcalIC_Hydjet_MiniAOD_MC_HIRun2024_2026_06_05.root" },
+    { "Run3_2025_PbPb", "EGTree_DoublePhoton_FlatPt10To500_RealEcalIC_Hydjet_MiniAOD_MC_HIRun2025_2026_06_11.root" },
+    { "Run3_2024_UPC", "EGTree_DoublePhoton_FlatPt0p5To50_RealEcalIC_UPC_MiniAOD_MC_HIRun2024_2026_06_11.root" },
+    { "Run3_2025_UPC", "EGTree_DoublePhoton_FlatPt0p5To50_RealEcalIC_UPC_MiniAOD_MC_HIRun2025_2026_06_11.root" },
+    { "Run3_2025_OO", "EGTree_DoublePhoton_FlatPt10To500_RealEcalIC_Hijing_MiniAOD_MC_OORun2025_2026_06_11.root" },
+    { "Run3_2025_NeNe", "EGTree_DoublePhoton_FlatPt10To500_RealEcalIC_Hijing_MiniAOD_MC_NeNeRun2025_2026_06_11.root" },
+  };
+  auto step3Name_Pho = [](const std::string& era) {
+    return "regPhoEcal"+era+"_RealIC_RealTraining_stdVar_stdCuts_ntrees1500_applied.root";
+  };
+
+  // Electrons
+  const std::map<std::string, std::string> ntupleRealIC_RECO_Ele = {
+    { "Run3_2023_PbPb", "EGTree_DoubleElectron_FlatPt1To500_RealEcalIC_Hydjet_MC_HIRun2023_2026_06_11.root" },
+    { "Run3_2024_PbPb", "EGTree_DoubleElectron_FlatPt1To500_RealEcalIC_Hydjet_MC_HIRun2024_2026_06_11.root" },
+    { "Run3_2025_PbPb", "EGTree_DoubleElectron_FlatPt1To500_RealEcalIC_Hydjet_MC_HIRun2025_2026_06_11.root" },
+    { "Run3_2024_UPC", "EGTree_DoubleElectron_FlatPt0p5To50_RealEcalIC_UPC_MC_HIRun2024_2026_06_11.root" },
+    { "Run3_2025_UPC", "EGTree_DoubleElectron_FlatPt0p5To50_RealEcalIC_UPC_MC_HIRun2025_2026_06_11.root" },
+    { "Run3_2024_UPC_LowPtGsdEle", "" },
+    { "Run3_2025_UPC_LowPtGsdEle", "" },
+    { "Run3_2025_OO", "EGTree_DoubleElectron_FlatPt1To500_RealEcalIC_Hijing_MC_OORun2025_2026_06_11.root" },
+    { "Run3_2025_NeNe", "EGTree_DoubleElectron_FlatPt1To500_RealEcalIC_Hijing_MC_NeNeRun2025_2026_06_11.root" },
+  };
+  const std::map<std::string, std::string> ntupleRealIC_MAOD_Ele = {
+    { "Run3_2023_PbPb", "EGTree_DoubleElectron_FlatPt1To500_RealEcalIC_Hydjet_MiniAOD_MC_HIRun2023_2026_06_11.root" },
+    { "Run3_2024_PbPb", "EGTree_DoubleElectron_FlatPt1To500_RealEcalIC_Hydjet_MiniAOD_MC_HIRun2024_2026_06_11.root" },
+    { "Run3_2025_PbPb", "EGTree_DoubleElectron_FlatPt1To500_RealEcalIC_Hydjet_MiniAOD_MC_HIRun2025_2026_06_11.root" },
+    { "Run3_2024_UPC", "EGTree_DoubleElectron_FlatPt0p5To50_RealEcalIC_UPC_MiniAOD_MC_HIRun2024_2026_06_11.root" },
+    { "Run3_2025_UPC", "EGTree_DoubleElectron_FlatPt0p5To50_RealEcalIC_UPC_MiniAOD_MC_HIRun2025_2026_06_11.root" },
+    { "Run3_2024_UPC_LowPtGsdEle", "" },
+    { "Run3_2025_UPC_LowPtGsdEle", "" },
+    { "Run3_2025_OO", "EGTree_DoubleElectron_FlatPt1To500_RealEcalIC_Hijing_MiniAOD_MC_OORun2025_2026_06_11.root" },
+    { "Run3_2025_NeNe", "EGTree_DoubleElectron_FlatPt1To500_RealEcalIC_Hijing_MiniAOD_MC_NeNeRun2025_2026_06_11.root" },
+  };
+  auto step3Name_Ele = [](const std::string& era) {
+    return "regEleEcalTrk"+era+"_RealIC_stdVar_stdCuts_ntrees1500_applied.root";
+  };
+
+  // SuperClusters
+  auto step3Name_SC = [](const std::string& era) {
+    return era+"_RealIC_RealTraining_stdVar_stdCuts_ntrees1500_applied.root";
+  };
+
+  auto getTree = [](const std::string& file1, const std::string& file2) {
+    auto tree1 = HistFuncs::makeChain("egRegTree",file1.c_str(),1,1,1);
+    auto tree2 = HistFuncs::makeChain("egRegTreeFriend",file2.c_str(),1,1,1);
+    tree1->AddFriend(tree2);
+    return tree1;
+  };
 }

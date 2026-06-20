@@ -14,6 +14,8 @@
 #include "RooHist.h"
 #include "TROOT.h"
 #include "RooCurve.h"
+#include "TLatex.h"
+#include "TLine.h"
 
 void ResPlotter::Config::setDefaults()
 {
@@ -22,8 +24,8 @@ void ResPlotter::Config::setDefaults()
   resMax = 1.5;
   fitMin = 0.5;
   fitMax = 1.3;
-  fitMinHigh = 0.8;
-  fitMaxHigh = 1.1;
+  fitMinHigh = 0.7;
+  fitMaxHigh = 1.2;
   fitHighThres = 50;
 
   normalise = true;
@@ -32,33 +34,18 @@ void ResPlotter::Config::setDefaults()
   divideMeanBySigma = true;
 
   std::vector<std::pair<std::string,std::string> > varsTree1 = {
-								/*  {"sc.rawEnergy/mc.energy","raw energy"},
-    {"sc.corrEnergy/mc.energy","74X correction"},
-    {"sc.corrEnergyAlt/mc.energy","2018 UL correction"},
-    {"eleAltEnergy1.ecal/mc.energy","80X ecal"},
-    {"eleAltEnergy1.ecalTrk/mc.energy","80X ecal-trk"},
-    {"phoAltEnergy1.ecal/mc.energy","80X pho"},
-    {"ele.ecalEnergy/mc.energy","2018UL ecal"}, 
-    {"ele.energy/mc.energy","2018UL ecal-trk"},
-    {"pho.energy/mc.energy","2018UL pho"}*/
-
-    {"ele.energy/mc.energy","energy"}, 
-
-    {"ele.trkp[ele.bestTrkIndx]/mc.energy","track p"}, //1
-    {"ele.trkp[ele.bestTrkIndx]/mc.energy*regTrkMean","corr. track p"},//2
-    {"ele.energy*regEcalMean/mc.energy","corr. energy"},//3
-    {"invTar*mean","E/p combination"},//4
-    {"recoEle.energy/mc.energy","offline energy"},//5
-    {"recoEle.trkPMode/mc.energy","offline trk p (mode)"},//6
-    {"recoEle.trkPInn/mc.energy","offline trk p (inn)"},//7
-    {"recoEle.trkPVtx/mc.energy","offline trk p (vtx)"},//8
-    {"old.invTar*old.mean","E/p combination (old)"},//9
-    {"recoEle.ecalEnergy/mc.energy","reco calo energy"},//10
+    {"(eleSC.rawEnergy+eleSC.rawESEnergy)/mc.energy","raw energy"},
+    {"(ele.energy/mc.energy)","pp electron reg."},
+    {"(mean*invTar)","PbPb electron reg."},
+    {"(phoSC.rawEnergy+phoSC.rawESEnergy)/mc.energy","raw energy"},
+    {"pho.energy/mc.energy","pp photon reg."},
+    {"(mean*invTar)","PbPb photon reg."},
+    {"(sc.rawEnergy)/mc.energy","raw energy"},
+    {"(sc.corrEnergy/mc.energy)","pp SC reg."},
+    {"(mean*invTar)","PbPb SC reg."}
   };
 
-  std::vector<std::pair<std::string,std::string> > varsTree2 = {
-      {"invTar*mean","E/p combination"},//4
-  };
+  std::vector<std::pair<std::string,std::string> > varsTree2 = {};
   vars.clear();
   vars.push_back(varsTree1);
   vars.push_back(varsTree2);
@@ -85,6 +72,9 @@ void ResPlotter::VarNameData::autoFill()
   }else if(name=="abs(ele.eta)"){
     plotname = "|#eta|";
     filename = "AbsEta";
+  }else if(name=="hi.centrality"){
+    plotname = "centrality";
+    filename = "Cent";
   }else{
     plotname = name;
     filename = name;
@@ -96,6 +86,14 @@ void ResPlotter::makeHists(std::vector<TTree*> trees,const std::string& label,co
 			   const std::string& vsVar1,const std::string& vsVar2,
 			   const std::vector<double>& vsVar1Bins,const std::vector<double>& vsVar2Bins)
 {
+  TLatex *mark3 = new TLatex();
+  mark3->SetNDC(true);
+  double startY = 0.93;
+  mark3->SetTextFont(42);
+  mark3->SetTextSize(0.06);
+  mark3->DrawLatex(0.15,startY,"#bf{CMS} #it{Simulation Preliminary}");
+  mark3->DrawLatex(0.90,startY,"#scale[0.8]{PbPb, 5.36 TeV}");
+  mark3->Draw();
   
   if(trees.size()!=cfg_.vars.size()){
     LogErr<<" error trees size "<<trees.size()<<" does not equal vars size "<<cfg_.vars.size()<<std::endl;
@@ -233,6 +231,14 @@ void ResPlotter::printResComps(const std::vector<ResFitter::ParamsVsVar>& fitPar
 			       const std::string& baseName,const std::pair<float,float>& plotRange,
 			       const std::string& regionStr)const
 {
+  TLatex *mark2 = new TLatex();
+  mark2->SetNDC(true);
+  double startY = 0.93;
+  mark2->SetTextFont(42);
+  mark2->SetTextSize(0.06);
+  mark2->DrawLatex(0.15,startY,"#bf{CMS} #it{Simulation Preliminary}");
+  mark2->DrawLatex(0.7,startY,"#scale[0.8]{PbPb, 5.36 TeV}");
+  mark2->Draw();
   gStyle->SetOptFit(0);
 
   for(size_t binNr=0;binNr<fitParamsVsVars[0].params().size();binNr++){
@@ -302,7 +308,7 @@ TGraph* ResPlotter::plotFitParamsVsVarComp(const std::vector<ResFitter::ParamsVs
   std::vector<std::pair<TGraph*,std::string> > legEntries;
   for(size_t graphNr=0;graphNr<graphs.size();graphNr++){
     if(graphNr==0){
-      graphs[graphNr]->GetYaxis()->SetRangeUser(min,max*1.1);
+      graphs[graphNr]->GetYaxis()->SetRangeUser(min,max*1.5);
       graphs[graphNr]->Draw("AP");
     }else{
       graphs[graphNr]->Draw("P");
@@ -325,7 +331,12 @@ TGraph* ResPlotter::plotFitParamsVsVarComp(const std::vector<ResFitter::ParamsVs
     ratioGraph->GetYaxis()->SetTitleOffset(0.60); 
     ratioGraph->GetYaxis()->SetTickLength(0.04);
     ratioGraph->GetXaxis()->SetTickLength(0.06);
+    ratioGraph->GetYaxis()->SetRangeUser(0.5, 1.5);
+    ratioGraph->GetYaxis()->SetNdivisions(509);
     pads[0]->cd();
+    ratioGraph->GetYaxis()->SetRangeUser(0.5, 1.5);
+    ratioGraph->GetYaxis()->SetNdivisions(509);
+
     return ratioGraph;
   }else{
     return graphs[0];
@@ -335,6 +346,14 @@ TGraph* ResPlotter::plotFitParamsVsVarComp(const std::vector<ResFitter::ParamsVs
 RooPlot* ResPlotter::plotResComp(std::vector<ResFitter::Param>& fitParams,
 				 const std::pair<float,float>& xRange)const
 {
+  TLatex *mark1 = new TLatex();
+  mark1->SetNDC(true);
+  double startY = 0.93;
+  mark1->SetTextFont(42);
+  mark1->SetTextSize(0.06);
+  mark1->DrawLatex(0.15,startY,"#bf{CMS} #it{Simulation Preliminary}");
+  mark1->DrawLatex(0.80,startY,"#scale[0.8]{PbPb, 5.36 TeV}");
+  mark1->Draw();
   double max = 0.;
   std::vector<std::pair<TGraph*,std::string>> legEntries;
   for(size_t fitNr=0;fitNr<fitParams.size();fitNr++){
@@ -367,7 +386,7 @@ RooPlot* ResPlotter::plotResComp(std::vector<ResFitter::Param>& fitParams,
     meanLabel->Draw();
     legEntries.push_back({graph,fitParam.legName});
   }
-  fitParams[0].plot->SetMaximum(max*1.05);
+  fitParams[0].plot->SetMaximum(max*1.2);
   auto leg = HistFuncs::makeLegend(legEntries,0.167038,0.56446,0.488864,0.735192);
   leg->SetFillStyle(0);
   leg->Draw();
@@ -378,8 +397,15 @@ RooPlot* ResPlotter::plotResComp(std::vector<ResFitter::Param>& fitParams,
 void ResPlotter::formatTwoComp(TGraph* graph,TPaveLabel* vsVar1Label,TPaveLabel* infoLabel,bool isMean)const
 { 
   float vsVar2Max = vsVar2Bins_.back();
-   
   auto c1 = static_cast<TCanvas*>(gROOT->FindObject("c1"));
+  TLatex *mark = new TLatex();
+  mark->SetNDC(true);
+  double startY = 0.93;
+  mark->SetTextFont(42);
+  mark->SetTextSize(0.06);
+  mark->DrawLatex(0.15,startY,"#bf{CMS} #it{Simulation Preliminary}");
+  mark->DrawLatex(0.7,startY,"#scale[0.8]{PbPb, 5.36 TeV}");
+  mark->Draw();
   auto pads = HistFuncs::getFromCanvas<TPad>(c1,"TPad");
   for(auto &pad : pads){
     pad->SetGridx();
@@ -389,7 +415,7 @@ void ResPlotter::formatTwoComp(TGraph* graph,TPaveLabel* vsVar1Label,TPaveLabel*
   pads[0]->cd();
   auto topGraph = HistFuncs::getFromCanvas<TGraph>(pads[0],"TGraphErrors")[0];
   topGraph->GetXaxis()->SetRangeUser(0.,vsVar2Max);
-  if(isMean) topGraph->GetYaxis()->SetRangeUser(0.9,1.05);
+  if(isMean) topGraph->GetYaxis()->SetRangeUser(0.7,1.2);
   topGraph->SetTitle("");
   auto leg = HistFuncs::getFromCanvas<TLegend>(pads[0],"TLegend")[0];
   leg->SetTextSize(0.0440388);
@@ -399,11 +425,18 @@ void ResPlotter::formatTwoComp(TGraph* graph,TPaveLabel* vsVar1Label,TPaveLabel*
   leg->Draw();
   vsVar1Label->Draw();
   infoLabel->Draw();
+
+  pads[1]->cd();
+  auto line = new TLine(0,1.,vsVar2Max,1.);
+  line->SetLineWidth(5);
+  line->SetLineStyle(7);
+  line->Draw();
   
   graph->SetTitle((";"+vsVar2_.axisLabel()).c_str());
   graph->GetXaxis()->SetRangeUser(0,vsVar2Max);
   graph->SetMarkerStyle(8);
-  graph->GetYaxis()->SetRangeUser(0.8,1.1);
+  graph->GetYaxis()->SetRangeUser(0.75,1.25);
+  graph->GetYaxis()->SetNdivisions(509);
 }
 
 void ResPlotter::formatThreeComp(TGraph* graph,TPaveLabel* vsVar1Label,TPaveLabel* infoLabel,bool isMean)const 
@@ -424,7 +457,7 @@ void ResPlotter::formatThreeComp(TGraph* graph,TPaveLabel* vsVar1Label,TPaveLabe
   infoLabel->Draw();
   graph->SetTitle((";"+vsVar2_.axisLabel()).c_str());
   graph->GetXaxis()->SetRangeUser(0,vsVar2Max); 
-  if(isMean) graph->GetYaxis()->SetRangeUser(0.9,1.05);
+  if(isMean) graph->GetYaxis()->SetRangeUser(0.7,1.2);
 }
 
 

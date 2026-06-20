@@ -17,6 +17,8 @@
 #include "TH1.h"
 #include "TH2.h"
 #include "TGraphErrors.h"
+#include "TLatex.h"
+
 
 ResFitter::Param ResFitter::makeFit(TH1* hist,float xmin,float xmax,const std::string& fitVarName)const
 {
@@ -40,6 +42,15 @@ ResFitter::Param ResFitter::makeFit(TH2* hist2D,int binNr,float xmin,float xmax,
 
 ResFitter::Param ResFitter::makeCBFit(TH1* hist,float xmin,float xmax,const std::string& fitVarName)const
 {
+  TLatex *mark = new TLatex();
+  mark->SetNDC(true);
+  double startY = 0.92;
+  mark->SetTextFont(42);
+  mark->SetTextSize(0.06);
+  mark->DrawLatex(0.15,startY,"#bf{CMS} #it{Simulation Preliminary}");
+  mark->DrawLatex(0.58,startY,"#scale[0.8]{PbPb,(#sqrt{s_{NN}} = 5.36 TeV)}");
+  mark->Draw();
+
   RooRealVar  res("res","E^{reco}/E^{gen}", xmin,xmax,"");
   res.setBins(10000,"cache") ;
   res.setMin("cache",xmin) ;
@@ -74,6 +85,15 @@ ResFitter::Param ResFitter::makeCBFit(TH1* hist,float xmin,float xmax,const std:
 
 ResFitter::Param ResFitter::makeDCBFit(TH1* hist,float xmin,float xmax,const std::string& fitVarName)const
 {
+  TLatex *mark = new TLatex();
+  mark->SetNDC(true);
+  double startY = 0.92;
+  mark->SetTextFont(42);
+  mark->SetTextSize(0.06);
+  //mark->DrawLatex(0.15,startY,"#bf{CMS} #it{Preliminary}");
+  mark->DrawLatex(0.15,startY,"#bf{CMS} #it{Simulation Preliminary}");
+  mark->DrawLatex(0.58,startY,"#scale[0.8]{PbPb,(#sqrt{s_{NN}} = 5.36 TeV)}");
+  mark->Draw();
   RooRealVar  res("res","E^{reco}/E^{gen}", xmin,xmax,"");
   res.setBins(10000,"cache") ;
   res.setMin("cache",xmin) ;
@@ -84,7 +104,7 @@ ResFitter::Param ResFitter::makeDCBFit(TH1* hist,float xmin,float xmax,const std
   RooRealVar  nsig("N_{S}", "#signal events", nrInRange,nrInRange*0.9,nrInRange*1.1);
   RooRealVar mean( "#DeltaE", "mean_{cb}", 1. ,0.5,1.5,""); 
   if(fixMeanDCB_) mean.setRange(1,1);
-  RooRealVar cbSigma("#sigma_{CB}","CB Width", 0.05, 0.0002, 0.5,"");
+  RooRealVar cbSigma("#sigma_{CB}","CB Width", 0.05, 0.003, 0.3,"");
   RooRealVar alpha1( "alpha_{1}", "alpha_{1}", 1.2 ,0,20);
   //RooRealVar n1( "n_{1}", "n_{1}", 3 ,0,40);
   RooRealVar n1( "n_{1}", "n_{1}", 2 ,1.01,5000.);
@@ -117,6 +137,14 @@ ResFitter::Param ResFitter::makeDCBFit(TH1* hist,float xmin,float xmax,const std
 
 ResFitter::Param ResFitter::makeCruijffFit(TH1* hist,float xmin,float xmax,const std::string& fitVarName)const
 {
+  TLatex *mark = new TLatex();
+  mark->SetNDC(true);
+  double startY = 0.92;
+  mark->SetTextFont(42);
+  mark->SetTextSize(0.06);
+  mark->DrawLatex(0.15,startY,"#bf{CMS} #it{Simulation Preliminary}");
+  mark->DrawLatex(0.58,startY,"#scale[0.8]{PbPb,(#sqrt{s_{NN}} = 5.36 TeV)}");
+  mark->Draw();
   RooRealVar  res("res","E^{reco}/E^{gen}", xmin,xmax,"");
   res.setBins(10000,"cache") ;
   res.setMin("cache",xmin) ;

@@ -725,9 +725,9 @@ void RooGBRTargetFlex::ClearFuncServers() {
 double RooGBRTargetFlex::EvalFunc() const
 {
   
-  RooFIter iter = _funcvars.fwdIterator();
-  for (int ivar=0; ivar<_funcvars.getSize(); ++ivar) {
-    _eval[ivar] = static_cast<RooAbsReal*>(iter.next())->getVal();
+  auto iter = _funcvars.begin();
+  for (int ivar=0; ivar<_funcvars.getSize(); ++ivar, ++iter) {
+    _eval[ivar] = static_cast<RooAbsReal*>(*iter)->getVal();
     //// printf("ivar = %i, var = %5f\n",ivar,_eval[ivar]);
   }  
   return static_cast<RooGBRFunctionFlex*>(_func.absArg())->Forest()->GetResponse(&_eval[0]);
@@ -2363,7 +2363,7 @@ double RooHybridBDTAutoPdf::EvalLossRooFit() {
     //nllvals[ithread] += -weight*vdt::fast_logf(pdfval);
     nllvals[ithread] += -weight*log(pdfval);
     
-    if (RooAbsReal::numEvalErrors()>0  || pdfval<0.) {
+    if (RooAbsReal::numEvalErrors()>0 || !std::isfinite(pdfval) || pdfval<0.) {
       nllvals[ithread] += std::numeric_limits<float>::max();
     }
     
@@ -2529,7 +2529,7 @@ double RooHybridBDTAutoPdf::EvalLoss(double lambda, const TVectorD &dL, int itre
 //     if (testmass>178.546 && testmass<178.548)
 //       // printf("evcls = %i, pdfval = %5e, logmode = %i\n", evcls,pdfval,int(RooAbsReal::evalErrorLoggingMode()));
     
-    if (RooAbsReal::numEvalErrors()>0  || pdfval<0.) {
+    if (RooAbsReal::numEvalErrors()>0 || !std::isfinite(pdfval) || pdfval<0.) {
       nllvals[ithread] += std::numeric_limits<float>::max();
     }
     

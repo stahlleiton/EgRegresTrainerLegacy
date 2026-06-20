@@ -1,0 +1,18 @@
+MY.WantOS   = "el8"
+cmsswdir    = /afs/cern.ch/user/a/anstahll/work/Run3_2025/Calibration/Electron/Regression/CMSSW_15_1_1/src/EgRegresTrainerLegacy
+executable  = $(cmsswdir)/condor/wrapper.sh
+arguments   = $(cmsswdir) $(script) $(era) $(outdir)
+output      = skim_logs/$(era)/$(ClusterId).$(ProcId).out
+error       = skim_logs/$(era)/$(ClusterId).$(ProcId).err
+log         = skim_logs/$(era)/$(ClusterId).$(ProcId).log
+RequestCpus = 12
++JobFlavour = "tomorrow"
++AccountingGroup = "group_u_CMST3"
+
+queue script, era, outdir from (
+      runSCRegTrainings_RECO_PbPb.py, Run3_2023_PbPb, /eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2023/Regression
+      runPhoRegTrainings_RECO_PbPb.py, Run3_2023_PbPb, /eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2023/Regression
+      runPhoRegTrainings_MAOD_PbPb.py, Run3_2023_PbPb, /eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2023/Regression
+      runEleRegTrainings_RECO_PbPb.py, Run3_2023_PbPb, /eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2023/Regression
+      runEleRegTrainings_MAOD_PbPb.py, Run3_2023_PbPb, /eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2023/Regression
+)
