@@ -100,11 +100,20 @@ ResFitter::Param ResFitter::makeDCBFit(TH1* hist,float xmin,float xmax,const std
   res.setMax("cache",xmax) ;
 
   float nrInRange = AnaFuncs::getHistIntegral(hist,xmin,xmax);
+  // Get median and variance from histogram
+  double p[100], q[100];
+  for (size_t i=0; i<100; i++) p[i] = float(i+1)/100.;
+  hist->GetQuantiles(100, q, p);
+  double v(99999.);
+  for (size_t i=0; i<32; i++) v = std::min(v, 0.5 * (q[68+i]-q[i]));
+  const auto var = (v > 0.003 && v < 0.3) ? v : 0.05;
+  const auto m = q[49];
+  const auto med = (m > 0.5 && m < 1.5) ? m : 1.;
 
   RooRealVar  nsig("N_{S}", "#signal events", nrInRange,nrInRange*0.9,nrInRange*1.1);
-  RooRealVar mean( "#DeltaE", "mean_{cb}", 1. ,0.5,1.5,""); 
+  RooRealVar mean( "#DeltaE", "mean_{cb}", med ,0.5,1.5,"");
   if(fixMeanDCB_) mean.setRange(1,1);
-  RooRealVar cbSigma("#sigma_{CB}","CB Width", 0.05, 0.003, 0.3,"");
+  RooRealVar cbSigma("#sigma_{CB}","CB Width", var , 0.003, 0.3,"");
   RooRealVar alpha1( "alpha_{1}", "alpha_{1}", 1.2 ,0,20);
   //RooRealVar n1( "n_{1}", "n_{1}", 3 ,0,40);
   RooRealVar n1( "n_{1}", "n_{1}", 2 ,1.01,5000.);
@@ -120,8 +129,8 @@ ResFitter::Param ResFitter::makeDCBFit(TH1* hist,float xmin,float xmax,const std
    
   RooAddPdf      model("model", "model", RooArgList(dcb), RooArgList(nsig));
   //auto& model = cb;
-  model.fitTo(data,RooCmdArg("FitOptions",0,0,0,0,"mh",0,0,0),RooFit::Optimize(0),RooFit::Timer(1));
-  model.fitTo(data,RooCmdArg("FitOptions",0,0,0,0,"mh",0,0,0),RooFit::Optimize(0),RooFit::Timer(1));
+  model.fitTo(data,RooCmdArg("FitOptions",0,0,0,0,"mh",0,0,0),RooFit::Optimize(0));
+  model.fitTo(data,RooCmdArg("FitOptions",0,0,0,0,"mh",0,0,0),RooFit::Optimize(0));
 
   RooPlot* plot = res.frame(RooFit::Range(xmin,xmax),RooFit::Bins(100));
 

@@ -35,26 +35,26 @@ def main():
         era_name = "Run3_2024_PbPb"
         input_ideal_ic  = "/eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2024/NTUple/EGTree/EGTree_DoublePhoton_FlatPt10To500_IdealEcalIC_Hydjet_MC_HIRun2024_2026_06_11.root"
         input_real_ic = "/eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2024/NTUple/EGTree/EGTree_DoublePhoton_FlatPt10To500_RealEcalIC_Hydjet_MC_HIRun2024_2026_06_11.root"
-        ideal_eventnr_cut = "evt.eventnr%3==0"  #6million photons
-        real_eventnr_cut = "evt.eventnr%3==1" #6million photons
+        ideal_eventnr_cut = "evt.eventnr%4==0"  #5million photons
+        real_eventnr_cut = "evt.eventnr%4==1" #5million photons
     elif args.era=='Run3_2025_PbPb':
         era_name = "Run3_2025_PbPb"
         input_ideal_ic  = "/eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2025/NTUple/EGTree/EGTree_DoublePhoton_FlatPt10To500_IdealEcalIC_Hydjet_MC_HIRun2025_2026_06_11.root"
         input_real_ic = "/eos/cms/store/group/phys_heavyions/anstahll/CERN/PbPb2025/NTUple/EGTree/EGTree_DoublePhoton_FlatPt10To500_RealEcalIC_Hydjet_MC_HIRun2025_2026_06_11.root"
-        ideal_eventnr_cut = "evt.eventnr%3==0"  #6million photons
-        real_eventnr_cut = "evt.eventnr%3==1" #6million photons
+        ideal_eventnr_cut = "evt.eventnr%4==0"  #5million photons
+        real_eventnr_cut = "evt.eventnr%4==1" #5million photons
     elif args.era=='Run3_2025_OO':
         era_name = "Run3_2025_OO"
         input_ideal_ic  = "/eos/cms/store/group/phys_heavyions/anstahll/CERN/OO2025/NTUple/EGTree/EGTree_DoublePhoton_FlatPt10To500_IdealEcalIC_Hijing_MC_OORun2025_2026_06_11.root"
         input_real_ic = "/eos/cms/store/group/phys_heavyions/anstahll/CERN/OO2025/NTUple/EGTree/EGTree_DoublePhoton_FlatPt10To500_RealEcalIC_Hijing_MC_OORun2025_2026_06_11.root"
-        ideal_eventnr_cut = "evt.eventnr%3==0"  #6million photons
-        real_eventnr_cut = "evt.eventnr%3==1" #6million photons
+        ideal_eventnr_cut = "evt.eventnr%4==0"  #5million photons
+        real_eventnr_cut = "evt.eventnr%4==1" #5million photons
     elif args.era=='Run3_2025_NeNe':
         era_name = "Run3_2025_NeNe"
         input_ideal_ic  = "/eos/cms/store/group/phys_heavyions/anstahll/CERN/NeNe2025/NTUple/EGTree/EGTree_DoublePhoton_FlatPt10To500_IdealEcalIC_Hijing_MC_NeNeRun2025_2026_06_11.root"
         input_real_ic = "/eos/cms/store/group/phys_heavyions/anstahll/CERN/NeNe2025/NTUple/EGTree/EGTree_DoublePhoton_FlatPt10To500_RealEcalIC_Hijing_MC_NeNeRun2025_2026_06_11.root"
-        ideal_eventnr_cut = "evt.eventnr%3==0"  #6million photons
-        real_eventnr_cut = "evt.eventnr%3==1" #6million photons
+        ideal_eventnr_cut = "evt.eventnr%4==0"  #5million photons
+        real_eventnr_cut = "evt.eventnr%4==1" #5million photons
     else:
         raise ValueError("era {} is invalid, options are 2023/2024/2025 PbPb/OO/NeNe".format(era))
 
